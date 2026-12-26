@@ -1,97 +1,181 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# SporTakip – Antrenman Programı ve Egzersiz Takip Uygulaması
 
-# Getting Started
+**Ders:** BGP 201 Mobil Programlama (Dönem Projesi)  
+**Kategori:** Sağlık ve Spor  
+**Teknoloji:** Bare React Native CLI + TypeScript + Firebase (Authentication & Firestore)  
+**Depo:** `BGP201-250408410-250408027-SporTakip`
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Öğrenci Bilgileri
 
-## Step 1: Start Metro
+| Öğrenci No | Ad Soyad           | GitHub Hesabı |
+| :--- |:-------------------| :--- |
+| 250408410 | Aziz Arda Yurdagül | `@azizardayurdagull-71` |
+| 250408027 | Arda Çetince       | `@ardacetince-277` |
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Uygulamanın Amacı
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+**SporTakip**, kullanıcıların kendi kişisel antrenman programlarını gün bazlı olarak oluşturabilmesini, düzenleyebilmesini ve takip edebilmesini sağlayan bir mobil uygulamadır. Kullanıcılar harici egzersiz rehberi API'si üzerinden kas grubu ve ekipman bilgisine göre hareket arayabilir, bu hareketleri set ve tekrar sayılarıyla doğrudan antrenman programlarına ekleyebilir ve tüm verilerini Firebase bulut veritabanında güvenle saklayabilir.
 
-```sh
-# Using npm
-npm start
+## Özellik Listesi
 
-# OR using Yarn
-yarn start
+- **Kimlik Doğrulama (Firebase Authentication):** E-posta ve şifre ile kayıt olma, giriş yapma, oturum durumunu izleme ve güvenli çıkış.
+- **Bulut Program Yönetimi (Cloud Firestore CRUD):** Kullanıcıya özel antrenman programı oluşturma, listeleme, düzenleme, mevcut programa hareket ekleme ve silme.
+- **Harici Egzersiz Rehberi (REST API):** `wger.de` Workout Manager API üzerinden asenkron egzersiz verisi çekme, yükleniyor/hata/tekrar dene durumları ve aşağı çekerek yenileme (pull-to-refresh).
+- **Dinamik Listeleme, Arama ve Filtreleme:** `FlatList` ile egzersiz ve program listeleme, metin tabanlı arama, kas grubu kategori filtreleme ve boş liste durumları.
+- **Form Doğrulama ve Klavye Yönetimi:** Giriş, kayıt, program ve hareket formlarında doğrulama kuralları, hatalı girişte açıklayıcı uyarı mesajları ve alanlar arası odak geçişi.
+- **Navigasyon ve State Yönetimi:** React Navigation (Stack + Bottom Tab) yapısı ve React Context API (`AuthContext`, `ProgramContext`) ile ekranlar arası veri paylaşımı.
+- **Vücut Kitle İndeksi (VKİ) ve Karanlık Tema (Grup Ek Özellikleri):** Ana sayfadan erişilebilen VKİ hesaplayıcı (boy/kilo doğrulaması, VKİ puanı, kategori analizi, ideal kilo aralığı ve referans tablosu) ile sistem temasını destekleyen, ana sayfa ve profil ekranından tek dokunuşla değiştirilebilen açık/karanlık tema (`ThemeContext`).
+- **Profil Fotoğrafı – Kamera & Galeri ve İzin Yönetimi (Hafta 13 Bonus):** `react-native-image-picker` ile kamera veya galeriden profil fotoğrafı ekleme/değiştirme/kaldırma, çalışma zamanı izin isteme ve izin reddi yönetimi, Firestore profil kaydı.
+- **Ekranlar (8 Ekran):**
+  1. `LoginScreen` – Giriş ekranı
+  2. `RegisterScreen` – Kayıt ekranı
+  3. `HomeScreen` – Özet bilgi, hızlı erişim menüsü ve VKİ paneli girişi
+  4. `ProgramsScreen` – Kayıtlı antrenman programları listesi
+  5. `CreateProgramScreen` – Program oluşturma / düzenleme formu
+  6. `ExercisesScreen` – Harici API egzersiz rehberi, arama ve filtreleme
+  7. `ProfileScreen` – Profil fotoğrafı, hesap bilgileri, istatistik ve çıkış
+  8. `BmiScreen` – Vücut Kitle İndeksi (VKİ) hesaplama ve analiz ekranı
+
+## Grup Görev Dağılımı
+
+> Her grup üyesi zorunlu özelliklerden en az ikisinden sorumludur.
+
+| Grup Üyesi | Sorumlu Olduğu Alanlar |
+| :--- | :--- |
+| **Aziz Arda Yurdagül (`250408410`)** | Proje kurulumu, Stack + Bottom Tab navigasyon (`AppNavigator`, `TabNavigator`, `navigation/types.ts`), Firebase Authentication ve Firestore program CRUD (`firebase.ts`, `AuthContext`, `ProgramContext`, `programService.ts`), harici REST API servisi (`api.ts`), **Vücut Kitle İndeksi (VKİ)** ekranı (`BmiScreen`, `BmiResultSection`, `bmi.ts`), `LoginScreen`, `RegisterScreen`, `HomeScreen`, `HomeSummaryCard`, `ProgramsScreen`, `README.md` dokümantasyonu ve Release APK derlemesi. |
+| **Arda Çetince (`250408027`)** | Ortak tema ve **Karanlık Tema** (`theme.ts`, `ThemeContext`, `AppIcon`), form doğrulama (`validation.ts`) ve program oluşturma/düzenleme (`CreateProgramScreen`, `ExerciseAddForm`, `ProgramExerciseList`), dinamik `FlatList`, arama ve kategori filtreleme (`ExercisesScreen`, `ExerciseCard`, `AddToProgramModal`, `ExercisePickerModal`), profil fotoğrafı kamera/galeri ve izin yönetimi (`ProfileScreen`, `ProfilePhotoPicker`, `permissions.ts`, `profileService.ts`) ile ekran görüntüleri ve demo videosu. |
+
+## Kullanılan Kütüphaneler ve API'ler
+
+### Kütüphaneler
+- **React Native** `0.88.1` & **React** `19.3.0`
+- **TypeScript** `6.0.3`
+- **@react-navigation/native** `^7.5.2`, **@react-navigation/native-stack** `^7.21.1`, **@react-navigation/bottom-tabs** `^7.22.0`
+- **react-native-screens** `^4.30.1`, **react-native-safe-area-context** `^5.11.1`
+- **firebase** `^13.4.0` (Firebase Auth & Cloud Firestore JS SDK)
+- **react-native-config** `^1.7.2` (`.env` ortam değişkenleri)
+- **react-native-image-picker** `^8.3.0` (Kamera ve galeri erişimi)
+
+### Harici API
+- **wger Workout Manager REST API:** `https://wger.de/api/v2/exerciseinfo/?limit=40` (egzersiz adı, kas grubu, ekipman ve açıklama bilgileri)
+
+## Klasör Yapısı
+
+```text
+BGP201-250408410-250408027-SporTakip/
+├── App.tsx
+├── package.json
+├── tsconfig.json
+├── .env.example
+├── .gitignore
+├── README.md
+├── android/
+├── ios/
+├── assets/
+│   └── logo.png
+├── docs/
+│   ├── create-program.png
+│   ├── demo.mp4
+│   ├── exercises.png
+│   ├── home.png
+│   ├── login.png
+│   ├── profile.png
+│   └── programs.png
+└── src/
+    ├── components/
+    │   ├── AddToProgramModal.tsx
+    │   ├── AppIcon.tsx
+    │   ├── BmiResultSection.tsx
+    │   ├── ExerciseAddForm.tsx
+    │   ├── ExerciseCard.tsx
+    │   ├── ExercisePickerModal.tsx
+    │   ├── HomeSummaryCard.tsx
+    │   ├── ProfilePhotoPicker.tsx
+    │   └── ProgramExerciseList.tsx
+    ├── constants/
+    │   └── theme.ts
+    ├── context/
+    │   ├── AuthContext.tsx
+    │   ├── ProgramContext.tsx
+    │   └── ThemeContext.tsx
+    ├── navigation/
+    │   ├── AppNavigator.tsx
+    │   ├── TabNavigator.tsx
+    │   └── types.ts
+    ├── screens/
+    │   ├── BmiScreen.tsx
+    │   ├── CreateProgramScreen.tsx
+    │   ├── ExercisesScreen.tsx
+    │   ├── HomeScreen.tsx
+    │   ├── LoginScreen.tsx
+    │   ├── ProfileScreen.tsx
+    │   ├── ProgramsScreen.tsx
+    │   └── RegisterScreen.tsx
+    ├── services/
+    │   ├── api.ts
+    │   ├── firebase.ts
+    │   ├── profileService.ts
+    │   └── programService.ts
+    ├── types/
+    │   └── index.ts
+    └── utils/
+        ├── bmi.ts
+        ├── permissions.ts
+        └── validation.ts
 ```
 
-## Step 2: Build and run your app
+## Kurulum ve Çalıştırma Adımları
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+### Gereksinimler
+- Node.js `>= 22.11.0`
+- JDK 17 ve Android Studio / Android SDK (Android emülatör veya fiziksel cihaz)
 
-### Android
+### Adımlar
 
-```sh
-# Using npm
-npm run android
+1. **Depoyu klonlayın ve bağımlılıkları kurun:**
+   ```bash
+   git clone https://github.com/azizardayurdagull-71/BGP201-250408410-250408027-SporTakip.git
+   cd BGP201-250408410-250408027-SporTakip
+   npm install
+   ```
 
-# OR using Yarn
-yarn android
-```
+2. **Ortam değişkenlerini ayarlayın:**  
+   Proje kök dizininde `.env.example` dosyasını `.env` olarak kopyalayıp kendi Firebase proje bilgilerinizi girin (`.env` ve `android/app/google-services.json` güvenlik nedeniyle depoya eklenmemiştir):
+   ```env
+   FIREBASE_API_KEY=...
+   FIREBASE_AUTH_DOMAIN=...
+   FIREBASE_PROJECT_ID=...
+   FIREBASE_STORAGE_BUCKET=...
+   FIREBASE_MESSAGING_SENDER_ID=...
+   FIREBASE_APP_ID=...
+   ```
+   Ayrıca Android derlemesi için Firebase Console'dan indirilen `google-services.json` dosyasını `android/app/google-services.json` konumuna yerleştirin.
 
-### iOS
+3. **TypeScript ve Lint doğrulaması (isteğe bağlı):**
+   ```bash
+   npx tsc --noEmit
+   npm run lint
+   ```
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+4. **Uygulamayı Android üzerinde çalıştırın:**
+   ```bash
+   npx react-native run-android
+   ```
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+## Ekran Görüntüleri
 
-```sh
-bundle install
-```
+| Giriş Ekranı | Ana Sayfa | Programlar |
+| :---: | :---: | :---: |
+| ![Giriş Ekranı](docs/login.png) | ![Ana Sayfa](docs/home.png) | ![Programlar](docs/programs.png) |
 
-Then, and every time you update your native dependencies, run:
+| Program Oluştur | Hareket Rehberi (API) | Profil |
+| :---: | :---: | :---: |
+| ![Program Oluştur](docs/create-program.png) | ![Hareket Rehberi](docs/exercises.png) | ![Profil](docs/profile.png) |
 
-```sh
-bundle exec pod install
-```
+## Demo Videosu
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+- Uygulama akışını gösteren demo videosu depoya eklendi: [Demo Videosu (`docs/demo.mp4`)](docs/demo.mp4)
 
-```sh
-# Using npm
-npm run ios
+## Yapay Zekâ Kullanım Beyanı
 
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Bu projenin geliştirme sürecinde hata ayıklama, TypeScript tip güvenliği iyileştirmeleri, ekran bileşenlerinin modüler parçalara ayrılması ve dokümantasyon düzenlemeleri için yapay zekâ araçlarından (ChatGPT / Antigravity) yardımcı kaynak olarak faydalanılmıştır. Üretilen tüm kodlar grup üyeleri tarafından incelenmiş, test edilmiş ve projeye uyarlanmıştır; sunumda tüm dosyalar grup üyeleri tarafından açıklanabilecektir.
