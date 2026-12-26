@@ -178,4 +178,4 @@ BGP201-250408410-250408027-SporTakip/
 
 ## Yapay Zekâ Kullanım Beyanı
 
-Bu projenin geliştirme sürecinde hata ayıklama, TypeScript tip güvenliği iyileştirmeleri, ekran bileşenlerinin modüler parçalara ayrılması ve dokümantasyon düzenlemeleri için yapay zekâ araçlarından (ChatGPT / Antigravity) yardımcı kaynak olarak faydalanılmıştır. Üretilen tüm kodlar grup üyeleri tarafından incelenmiş, test edilmiş ve projeye uyarlanmıştır; sunumda tüm dosyalar grup üyeleri tarafından açıklanabilecektir.
+Bu projenin geliştirme sürecinde hata ayıklama, arayüz düzenlemeleri ve dokümantasyon için yardımcı araç olarak **Antigravity** kullanılmıştır. Tüm kodlar grup üyeleri tarafından incelenip test edilmiştir.
