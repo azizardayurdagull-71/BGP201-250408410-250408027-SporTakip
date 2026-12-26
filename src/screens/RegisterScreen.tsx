@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState, ComponentRef } from 'react';
 import {
   View,
   Text,
@@ -6,21 +6,31 @@ import {
   Pressable,
   StyleSheet,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
-import { LIGHT_COLORS, FONT_SIZES, SPACING } from '../constants/theme';
+import { FONT_SIZES, RADIUS, SPACING, ThemeColors } from '../constants/theme';
 import { validateEmail, validatePassword } from '../utils/validation';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
+type InputRef = ComponentRef<typeof TextInput>;
 
 export default function RegisterScreen({ navigation }: Props) {
   const { register } = useAuth();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const passwordRef = useRef<InputRef>(null);
 
   const handleRegister = async () => {
     const emailCheck = validateEmail(email);
@@ -46,92 +56,149 @@ export default function RegisterScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Yeni Hesap Oluştur</Text>
-
-      {error && <Text style={styles.errorText}>{error}</Text>}
-
-      <TextInput
-        style={styles.input}
-        placeholder="E-posta"
-        placeholderTextColor={LIGHT_COLORS.textSecondary}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Şifre (en az 6 karakter)"
-        placeholderTextColor={LIGHT_COLORS.textSecondary}
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-
-      <Pressable
-        style={styles.button}
-        onPress={handleRegister}
-        disabled={submitting}
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
       >
-        {submitting ? (
-          <ActivityIndicator color="#FFFFFF" />
-        ) : (
-          <Text style={styles.buttonText}>Kayıt Ol</Text>
-        )}
-      </Pressable>
+        <View style={styles.card}>
+          <Text style={styles.title}>Yeni Hesap</Text>
+          <Text style={styles.subtitle}>
+            Programlarını bulutta saklamak için hesabını oluştur.
+          </Text>
 
-      <Pressable onPress={() => navigation.goBack()}>
-        <Text style={styles.linkText}>Zaten hesabın var mı? Giriş Yap</Text>
-      </Pressable>
-    </View>
+          {error && (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          )}
+
+          <Text style={styles.label}>E-posta</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="ornek@eposta.com"
+            placeholderTextColor={colors.textSecondary}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            returnKeyType="next"
+            onSubmitEditing={() => passwordRef.current?.focus()}
+            value={email}
+            onChangeText={setEmail}
+          />
+
+          <Text style={styles.label}>Şifre</Text>
+          <TextInput
+            ref={passwordRef}
+            style={styles.input}
+            placeholder="En az 6 karakter"
+            placeholderTextColor={colors.textSecondary}
+            secureTextEntry
+            returnKeyType="done"
+            onSubmitEditing={handleRegister}
+            value={password}
+            onChangeText={setPassword}
+          />
+
+          <Pressable
+            style={styles.button}
+            onPress={handleRegister}
+            disabled={submitting}
+          >
+            {submitting ? (
+              <ActivityIndicator color={colors.onPrimary} />
+            ) : (
+              <Text style={styles.buttonText}>Kayıt Ol</Text>
+            )}
+          </Pressable>
+        </View>
+
+        <Pressable
+          style={styles.footerLink}
+          onPress={() => navigation.goBack()}
+        >
+          <Text style={styles.footerMuted}>Zaten hesabın var mı? </Text>
+          <Text style={styles.footerAccent}>Giriş Yap</Text>
+        </Pressable>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: SPACING.lg,
-    backgroundColor: LIGHT_COLORS.background,
-  },
-  title: {
-    fontSize: FONT_SIZES.title,
-    fontWeight: 'bold',
-    color: LIGHT_COLORS.text,
-    marginBottom: SPACING.lg,
-    textAlign: 'center',
-  },
-  input: {
-    backgroundColor: LIGHT_COLORS.card,
-    borderWidth: 1,
-    borderColor: LIGHT_COLORS.border,
-    borderRadius: 8,
-    padding: 12,
-    fontSize: FONT_SIZES.medium,
-    color: LIGHT_COLORS.text,
-    marginBottom: SPACING.md,
-  },
-  errorText: {
-    color: LIGHT_COLORS.danger,
-    marginBottom: SPACING.sm,
-    textAlign: 'center',
-  },
-  button: {
-    backgroundColor: LIGHT_COLORS.primary,
-    padding: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: FONT_SIZES.medium,
-    fontWeight: 'bold',
-  },
-  linkText: {
-    color: LIGHT_COLORS.primary,
-    textAlign: 'center',
-    fontSize: FONT_SIZES.medium,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    container: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      padding: SPACING.lg,
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: RADIUS.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: SPACING.md,
+    },
+    title: {
+      fontSize: FONT_SIZES.title,
+      fontWeight: '800',
+      color: colors.text,
+    },
+    subtitle: {
+      fontSize: FONT_SIZES.small,
+      color: colors.textSecondary,
+      marginTop: 4,
+      marginBottom: SPACING.md,
+    },
+    label: {
+      fontSize: FONT_SIZES.small,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      marginTop: SPACING.sm,
+      marginBottom: 6,
+    },
+    input: {
+      backgroundColor: colors.surfaceMuted,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: RADIUS.md,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      fontSize: FONT_SIZES.medium,
+      color: colors.text,
+    },
+    errorBox: {
+      backgroundColor: colors.dangerSoft,
+      borderRadius: RADIUS.sm,
+      padding: 10,
+      marginBottom: SPACING.xs,
+    },
+    errorText: { color: colors.danger, fontSize: FONT_SIZES.small },
+    button: {
+      backgroundColor: colors.primary,
+      paddingVertical: 14,
+      borderRadius: RADIUS.md,
+      alignItems: 'center',
+      marginTop: SPACING.lg,
+    },
+    buttonText: {
+      color: colors.onPrimary,
+      fontSize: FONT_SIZES.medium,
+      fontWeight: '700',
+    },
+    footerLink: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginTop: SPACING.lg,
+    },
+    footerMuted: { color: colors.textSecondary, fontSize: FONT_SIZES.medium },
+    footerAccent: {
+      color: colors.primary,
+      fontSize: FONT_SIZES.medium,
+      fontWeight: '700',
+    },
+  });
+}

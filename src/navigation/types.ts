@@ -2,8 +2,8 @@ export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
   MainTabs: undefined;
-  CreateProgram: { programId?: string } | undefined;
-  WorkoutSession: { programId: string; programName: string };
+  CreateProgram: { programId?: string; preselectedExercise?: string } | undefined;
+  Bmi: undefined;
 };
 
 export type MainTabParamList = {

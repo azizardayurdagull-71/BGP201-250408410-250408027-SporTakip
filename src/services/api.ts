@@ -19,11 +19,22 @@ interface WgerResponse {
   results: WgerExerciseRaw[];
 }
 
+let cachedExercises: ApiExercise[] | null = null;
+
 function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>?/gm, '').trim();
+  return html
+    .replace(/<[^>]*>?/gm, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-export async function fetchExercises(): Promise<ApiExercise[]> {
+export async function fetchExercises(
+  forceRefresh = false,
+): Promise<ApiExercise[]> {
+  if (!forceRefresh && cachedExercises) {
+    return cachedExercises;
+  }
+
   const response = await fetch(API_URL);
 
   if (!response.ok) {
@@ -32,7 +43,7 @@ export async function fetchExercises(): Promise<ApiExercise[]> {
 
   const data: WgerResponse = await response.json();
 
-  return data.results
+  const exercises = data.results
     .map((item) => {
       const enTranslation =
         item.translations.find((t) => t.language === 2) ?? item.translations[0];
@@ -55,4 +66,7 @@ export async function fetchExercises(): Promise<ApiExercise[]> {
       };
     })
     .filter((ex): ex is ApiExercise => ex !== null);
+
+  cachedExercises = exercises;
+  return exercises;
 }

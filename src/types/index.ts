@@ -24,3 +24,13 @@ export interface ApiExercise {
   equipment: string;
   description: string;
 }
+
+export type BmiCategory = 'Zayıf' | 'Normal' | 'Fazla Kilolu' | 'Obez';
+
+export interface BmiResult {
+  value: number;
+  category: BmiCategory;
+  advice: string;
+  idealMinKg: number;
+  idealMaxKg: number;
+}

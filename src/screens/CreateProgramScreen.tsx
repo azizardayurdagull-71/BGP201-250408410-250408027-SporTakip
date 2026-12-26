@@ -1,4 +1,4 @@
-import React, { useRef, useState, ComponentRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,48 +9,126 @@ import {
   Platform,
   ScrollView,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { LIGHT_COLORS, FONT_SIZES, SPACING } from '../constants/theme';
-import { validateProgramForm } from '../utils/validation';
+import { validateExerciseItem, validateProgramForm } from '../utils/validation';
 import { usePrograms } from '../context/ProgramContext';
+import { ApiExercise, ProgramExercise } from '../types';
+import ExercisePickerModal from '../components/ExercisePickerModal';
+import ExerciseAddForm, { TextInputRef } from '../components/ExerciseAddForm';
+import ProgramExerciseList from '../components/ProgramExerciseList';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateProgram'>;
-type TextInputRef = ComponentRef<typeof TextInput>;
 
-export default function CreateProgramScreen({ navigation }: Props) {
-  const { addProgram } = usePrograms();
+export default function CreateProgramScreen({ navigation, route }: Props) {
+  const { programs, addProgram, updateProgram } = usePrograms();
+  const programId = route.params?.programId;
+  const preselectedExercise = route.params?.preselectedExercise;
+  const existingProgram = programs.find((item) => item.id === programId);
+  const isEditing = Boolean(existingProgram);
 
-  const [name, setName] = useState('');
-  const [targetDay, setTargetDay] = useState('');
-  const [exerciseName, setExerciseName] = useState('');
+  const [name, setName] = useState(existingProgram?.name ?? '');
+  const [targetDay, setTargetDay] = useState(existingProgram?.targetDay ?? '');
+  const [exercises, setExercises] = useState<ProgramExercise[]>(
+    existingProgram?.exercises ?? [],
+  );
+  const [exerciseName, setExerciseName] = useState(preselectedExercise ?? '');
   const [sets, setSets] = useState('3');
   const [reps, setReps] = useState('12');
+  const [pickerVisible, setPickerVisible] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const dayRef = useRef<TextInputRef>(null);
   const exerciseRef = useRef<TextInputRef>(null);
-  const setsRef = useRef<TextInputRef>(null);
-  const repsRef = useRef<TextInputRef>(null);
 
-  const handleSave = () => {
-    const result = validateProgramForm(name, targetDay, exerciseName, sets, reps);
+  useEffect(() => {
+    navigation.setOptions({
+      title: isEditing ? 'Programı Düzenle' : 'Program Oluştur',
+    });
+  }, [navigation, isEditing]);
+
+  const handleAddExercise = () => {
+    const check = validateExerciseItem(exerciseName, sets, reps);
+    if (!check.isValid) {
+      setErrorMsg(check.error ?? 'Hareket bilgilerini kontrol edin.');
+      return;
+    }
+
+    const newItem: ProgramExercise = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: exerciseName.trim(),
+      sets: Number(sets),
+      reps: Number(reps),
+    };
+
+    setExercises((prev) => [...prev, newItem]);
+    setExerciseName('');
+    setSets('3');
+    setReps('12');
+    setErrorMsg(null);
+  };
+
+  const handleRemoveExercise = (id: string) => {
+    setExercises((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleSelectFromApi = (selected: ApiExercise) => {
+    setExerciseName(selected.name);
+    setPickerVisible(false);
+    setErrorMsg(null);
+  };
+
+  const handleSave = async () => {
+    let finalExercises = [...exercises];
+
+    if (finalExercises.length === 0 && exerciseName.trim()) {
+      const exCheck = validateExerciseItem(exerciseName, sets, reps);
+      if (!exCheck.isValid) {
+        setErrorMsg(exCheck.error ?? 'Hareket bilgilerini kontrol edin.');
+        return;
+      }
+      finalExercises = [
+        {
+          id: `${Date.now()}-ex`,
+          name: exerciseName.trim(),
+          sets: Number(sets),
+          reps: Number(reps),
+        },
+      ];
+    }
+
+    const result = validateProgramForm(name, targetDay, finalExercises.length);
     if (!result.isValid) {
       setErrorMsg(result.error ?? 'Lütfen alanları kontrol edin.');
       return;
     }
 
-    addProgram(name, targetDay, {
-      name: exerciseName,
-      sets: Number(sets),
-      reps: Number(reps),
-    });
+    try {
+      setSaving(true);
+      setErrorMsg(null);
 
-    setErrorMsg(null);
-    Alert.alert('Başarılı', `"${name.trim()}" programı kaydedildi.`, [
-      { text: 'Tamam', onPress: () => navigation.goBack() },
-    ]);
+      if (isEditing && programId) {
+        await updateProgram(programId, name, targetDay, finalExercises);
+        Alert.alert('Güncellendi', `"${name.trim()}" programı güncellendi.`, [
+          { text: 'Tamam', onPress: () => navigation.goBack() },
+        ]);
+      } else {
+        await addProgram(name, targetDay, finalExercises);
+        Alert.alert('Başarılı', `"${name.trim()}" programı kaydedildi.`, [
+          { text: 'Tamam', onPress: () => navigation.goBack() },
+        ]);
+      }
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Kaydetme sırasında hata oluştu.';
+      setErrorMsg(message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -58,8 +136,13 @@ export default function CreateProgramScreen({ navigation }: Props) {
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Yeni Antrenman Programı</Text>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={styles.title}>
+          {isEditing ? 'Antrenman Programını Düzenle' : 'Yeni Antrenman Programı'}
+        </Text>
 
         {errorMsg && (
           <View style={styles.errorBox}>
@@ -90,61 +173,51 @@ export default function CreateProgramScreen({ navigation }: Props) {
           onSubmitEditing={() => exerciseRef.current?.focus()}
         />
 
-        <Text style={styles.label}>İlk Hareket Adı</Text>
-        <TextInput
-          ref={exerciseRef}
-          style={styles.input}
-          placeholder="Örn: Bench Press"
-          placeholderTextColor={LIGHT_COLORS.textSecondary}
-          value={exerciseName}
-          onChangeText={setExerciseName}
-          returnKeyType="next"
-          onSubmitEditing={() => setsRef.current?.focus()}
+        <ExerciseAddForm
+          exerciseName={exerciseName}
+          sets={sets}
+          reps={reps}
+          exerciseInputRef={exerciseRef}
+          onChangeExerciseName={setExerciseName}
+          onChangeSets={setSets}
+          onChangeReps={setReps}
+          onOpenPicker={() => setPickerVisible(true)}
+          onAddExercise={handleAddExercise}
         />
 
-        <View style={styles.row}>
-          <View style={styles.half}>
-            <Text style={styles.label}>Set</Text>
-            <TextInput
-              ref={setsRef}
-              style={styles.input}
-              keyboardType="number-pad"
-              value={sets}
-              onChangeText={setSets}
-              returnKeyType="next"
-              onSubmitEditing={() => repsRef.current?.focus()}
-            />
-          </View>
-          <View style={styles.half}>
-            <Text style={styles.label}>Tekrar</Text>
-            <TextInput
-              ref={repsRef}
-              style={styles.input}
-              keyboardType="number-pad"
-              value={reps}
-              onChangeText={setReps}
-              returnKeyType="done"
-              onSubmitEditing={handleSave}
-            />
-          </View>
-        </View>
+        <ProgramExerciseList
+          exercises={exercises}
+          onRemove={handleRemoveExercise}
+        />
 
-        <Pressable style={styles.button} onPress={handleSave}>
-          <Text style={styles.buttonText}>Programı Kaydet</Text>
+        <Pressable style={styles.button} onPress={handleSave} disabled={saving}>
+          {saving ? (
+            <ActivityIndicator color={LIGHT_COLORS.onPrimary} />
+          ) : (
+            <Text style={styles.buttonText}>
+              {isEditing ? 'Değişiklikleri Kaydet' : 'Programı Kaydet'}
+            </Text>
+          )}
         </Pressable>
       </ScrollView>
+
+      <ExercisePickerModal
+        visible={pickerVisible}
+        onClose={() => setPickerVisible(false)}
+        onSelect={handleSelectFromApi}
+      />
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: LIGHT_COLORS.background },
-  container: { padding: SPACING.lg },
+  container: { padding: SPACING.md, paddingBottom: SPACING.lg },
   title: {
     fontSize: FONT_SIZES.large,
     fontWeight: 'bold',
     color: LIGHT_COLORS.text,
-    marginBottom: SPACING.md,
+    marginBottom: SPACING.sm,
   },
   label: {
     fontSize: FONT_SIZES.small,
@@ -162,10 +235,10 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.medium,
     color: LIGHT_COLORS.text,
   },
-  row: { flexDirection: 'row', gap: SPACING.md },
-  half: { flex: 1 },
   errorBox: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: LIGHT_COLORS.card,
+    borderWidth: 1,
+    borderColor: LIGHT_COLORS.danger,
     padding: 10,
     borderRadius: 8,
     marginBottom: SPACING.sm,
@@ -178,5 +251,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: SPACING.lg,
   },
-  buttonText: { color: '#FFFFFF', fontSize: FONT_SIZES.medium, fontWeight: 'bold' },
+  buttonText: {
+    color: LIGHT_COLORS.onPrimary,
+    fontSize: FONT_SIZES.medium,
+    fontWeight: 'bold',
+  },
 });
