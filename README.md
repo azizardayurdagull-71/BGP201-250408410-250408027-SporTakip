@@ -170,7 +170,12 @@ BGP201-250408410-250408027-SporTakip/
 
 | Program Oluştur | Hareket Rehberi (API) | Profil |
 | :---: | :---: | :---: |
-| ![Program Oluştur](docs/create-program.png) | ![Hareket Rehberi](docs/exercises.png) | ![Profil](docs/profile.png) |
+| ![Program Oluştur](docs/create-program.png) | ![Hareket Rehberi](docs/exercises.png) | ![Profil](docs/profile.png) | ![VKİ](docs/vki.jpg) |
+
+## Karanlık Mod Ekran Görüntüleri
+
+| ![Ana Sayfa](docs/home-dark.jpg) |  ![Programlar](docs/programs-dark.jpg) | ![Profil](docs/profile-dark.jpg) | ![VKİ](docs/vki-dark.jpg) |
+
 
 ## Demo Videosu
 
