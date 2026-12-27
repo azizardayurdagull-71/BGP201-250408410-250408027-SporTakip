@@ -76,11 +76,17 @@ BGP201-250408410-250408027-SporTakip/
 ├── docs/
 │   ├── create-program.png
 │   ├── demo.mp4
+│   ├── exercises-dark.jpeg
 │   ├── exercises.png
+│   ├── home-dark.jpeg
 │   ├── home.png
 │   ├── login.png
+│   ├── profile-dark.jpeg
 │   ├── profile.png
-│   └── programs.png
+│   ├── programs-dark.jpeg
+│   ├── programs.png
+│   ├── vki-dark.jpeg
+│   └── vki.jpeg
 └── src/
     ├── components/
     │   ├── AddToProgramModal.tsx
@@ -168,13 +174,15 @@ BGP201-250408410-250408027-SporTakip/
 | :---: | :---: | :---: |
 | ![Giriş Ekranı](docs/login.png) | ![Ana Sayfa](docs/home.png) | ![Programlar](docs/programs.png) |
 
-| Program Oluştur | Hareket Rehberi (API) | Profil |
-| :---: | :---: | :---: |
-| ![Program Oluştur](docs/create-program.png) | ![Hareket Rehberi](docs/exercises.png) | ![Profil](docs/profile.png) | ![VKİ](docs/vki.jpg) |
+| Program Oluştur | Hareket Rehberi (API) | Profil | VKİ |
+| :---: | :---: | :---: | :---: |
+| ![Program Oluştur](docs/create-program.png) | ![Hareket Rehberi](docs/exercises.png) | ![Profil](docs/profile.png) | ![VKİ](docs/vki.jpeg) |
 
 ## Karanlık Mod Ekran Görüntüleri
 
-| ![Ana Sayfa](docs/home-dark.jpg) |  ![Programlar](docs/programs-dark.jpg) | ![Profil](docs/profile-dark.jpg) | ![VKİ](docs/vki-dark.jpg) |
+| Ana Sayfa | Programlar | Hareketler | Profil | VKİ |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Ana Sayfa](docs/home-dark.jpeg) | ![Programlar](docs/programs-dark.jpeg) | ![Hareketler](docs/exercises-dark.jpeg) | ![Profil](docs/profile-dark.jpeg) | ![VKİ](docs/vki-dark.jpeg) |
 
 
 ## Demo Videosu
